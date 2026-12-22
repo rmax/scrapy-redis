@@ -18,7 +18,7 @@ class MyCrawler(RedisCrawlSpider):
     def __init__(self, *args, **kwargs):
         # Dynamically define the allowed domains list.
         domain = kwargs.pop("domain", "")
-        self.allowed_domains = filter(None, domain.split(","))
+        self.allowed_domains = [name for name in domain.split(",") if name]
         super().__init__(*args, **kwargs)
 
     def parse_page(self, response):
