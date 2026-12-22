@@ -194,6 +194,47 @@ The connection-related behavior by redis-py version is summarized below:
    * - 8.x
      - RESP3 is the default.
 
+Save and restore one spider's request fingerprints
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+With the Redis scheduler and its default duplicate filter, set
+``SCHEDULER_PERSIST = True`` **before the crawl** to keep the fingerprint
+set after shutdown. Stop all workers for that spider before exporting it:
+a scan of a changing set is not a snapshot. Use the spider's
+``SCHEDULER_DUPEFILTER_KEY`` (by default ``%(spider)s:dupefilter``).
+
+For example, for a spider named ``quotes``, connect to its Redis database
+and write the default filter's hexadecimal fingerprints, one per line, to a
+new file. If the export is interrupted, do not use the incomplete file.
+
+.. code-block:: python
+
+    import os
+
+    from redis import Redis
+
+    client = Redis.from_url(os.environ["REDIS_URL"], decode_responses=False)
+    key = "quotes:dupefilter"
+    with open("quotes-fingerprints.txt", "xb") as out:
+        for fingerprint in client.sscan_iter(key):
+            out.write(fingerprint + b"\n")
+
+To restore, connect ``client`` to the destination database and use the same
+spider key and fingerprinting scheme. Before restarting any workers, merge
+the completed file into the destination set:
+
+.. code-block:: python
+
+    with open("quotes-fingerprints.txt", "rb") as source:
+        for line in source:
+            client.sadd(key, line.rstrip(b"\n"))
+
+If the import is interrupted, rerun it before starting the spider. Repeated
+entries are harmless: ``SADD`` leaves existing fingerprints intact.
+Leave ``SCHEDULER_FLUSH_ON_START`` disabled so startup does not clear the
+restored set. This saves which requests were seen, not the requests
+themselves or the scheduler queue.
+
 Unserializable requests
 ~~~~~~~~~~~~~~~~~~~~~~~
 
