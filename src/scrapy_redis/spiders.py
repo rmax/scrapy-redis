@@ -299,13 +299,26 @@ class RedisMixin:
             datas, _ = pipe.execute()
         return datas
 
+    def _engine_crawl(self, request):
+        # see https://github.com/scrapy/scrapy/issues/5994
+        if scrapy_version >= (2, 6):
+            self.crawler.engine.crawl(request)
+        else:
+            self.crawler.engine.crawl(request, spider=self)
+
     def fill_requests_queue(self):
-        need_size = self.crawler.engine.downloader.total_concurrency - \
-            len(self.crawler.engine.downloader.active) - len(self.crawler.engine.slot.scheduler.queue)
+        engine = self.crawler.engine
+        # Scrapy 2.13 renamed ``engine.slot`` to ``engine._slot``.
+        slot = engine._slot if scrapy_version >= (2, 13) else engine.slot
+        if slot is None or slot.closing:
+            # No running spider: requests popped from redis now would never be crawled.
+            return
+        need_size = engine.downloader.total_concurrency - \
+            len(engine.downloader.active) - len(slot.scheduler.queue)
         if need_size > 0:
             self.logger.debug("Need to fill %i request(s)", need_size)
             for req in self.__next_requests(need_size):
-                self.crawler.engine.crawl(req, spider=self)
+                self._engine_crawl(req)
 
     def next_requests(self):
         return self.__next_requests(self.redis_batch_size)
@@ -400,11 +413,7 @@ class RedisMixin:
         self._maybe_check_priority_scan()
         scheduled = 0
         for req in self.next_requests():
-            # see https://github.com/scrapy/scrapy/issues/5994
-            if scrapy_version >= (2, 6):
-                self.crawler.engine.crawl(req)
-            else:
-                self.crawler.engine.crawl(req, spider=self)
+            self._engine_crawl(req)
             scheduled += 1
         return scheduled
 

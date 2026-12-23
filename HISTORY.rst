@@ -14,6 +14,7 @@ Unreleased
 * Normalized ``protocol=None`` for shared-pool identity.
 * Fixed a deadlock in the shared pool registry when the garbage collector frees an old ``Settings`` object while a pool is being created (#337).
 * Kept unserializable requests in a local memory queue instead of crashing the scheduler (#328).
+* Fixed ``fill_requests_queue`` raising an error on Scrapy 2.10+, which could lose start URLs already popped from Redis, and stopped it from popping more while the spider is closing (#285).
 
 0.9.1 (2024-07-06)
 ------------------

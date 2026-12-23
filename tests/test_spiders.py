@@ -1,4 +1,5 @@
 import contextlib
+import json
 import os
 from unittest import mock
 
@@ -331,6 +332,55 @@ def test_consume_urls_from_redis(start_urls_as_zset, start_urls_as_set, spider_c
             crawler.engine.crawl.assert_has_calls(
                 [mock.call(req) for req in reqs[batch_size:]]
             )
+
+
+class StubEngine:
+    """Engine with the ``crawl`` signature and slot attribute of a Scrapy version."""
+
+    def __init__(self, scrapy_version, has_slot=True, closing=None, active=0, queued=0):
+        self.downloader = mock.Mock(total_concurrency=4, active=set(range(active)))
+        slot = mock.Mock(closing=closing) if has_slot else None
+        if has_slot:
+            slot.scheduler.queue = range(queued)
+        setattr(self, "_slot" if scrapy_version >= (2, 13) else "slot", slot)
+        self.crawled = []
+        if scrapy_version < (2, 6):
+            self.crawl = lambda request, spider: self.crawled.append(request.url)
+        else:
+            self.crawl = lambda request: self.crawled.append(request.url)
+
+
+@pytest.mark.parametrize("spider_cls", [MySpider, MyCrawlSpider])
+@pytest.mark.parametrize("scrapy_version", [(2, 5, 0), (2, 12, 0), (2, 13, 0)])
+class TestFillRequestsQueue:
+    urls = [f"http://example.com/{i}" for i in range(3)]
+
+    def fill(self, spider_cls, scrapy_version, **engine_kwargs):
+        """Run fill_requests_queue; return the crawled urls and the urls left in redis."""
+        server = FakeRedisServer()
+        with patched_redis(server):
+            spider = spider_cls.from_crawler(get_crawler())
+        for url in self.urls:
+            server.rpush(spider.redis_key, json.dumps({"url": url}))
+        engine = spider.crawler.engine = StubEngine(scrapy_version, **engine_kwargs)
+        with mock.patch("scrapy_redis.spiders.scrapy_version", scrapy_version):
+            spider.fill_requests_queue()
+        left = [json.loads(data)["url"] for data in server.lrange(spider.redis_key, 0, -1)]
+        return engine.crawled, left
+
+    def test_schedules_requests(self, spider_cls, scrapy_version):
+        assert self.fill(spider_cls, scrapy_version) == (self.urls, [])
+
+    def test_pops_only_free_capacity(self, spider_cls, scrapy_version):
+        crawled, left = self.fill(spider_cls, scrapy_version, active=1, queued=1)
+        assert (crawled, left) == (self.urls[:2], self.urls[2:])
+
+    @pytest.mark.parametrize(
+        "engine_kwargs",
+        [{"active": 4}, {"queued": 4}, {"has_slot": False}, {"closing": mock.Mock()}],
+    )
+    def test_leaves_redis_untouched(self, spider_cls, scrapy_version, engine_kwargs):
+        assert self.fill(spider_cls, scrapy_version, **engine_kwargs) == ([], self.urls)
 
 
 class TestRedisIdleBackoff:
