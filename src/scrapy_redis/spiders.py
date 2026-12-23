@@ -334,34 +334,26 @@ class RedisMixin:
             self.logger.debug(f"Read {found} requests from '{self.redis_key}'")
 
     def make_request_from_data(self, data):
-        """Returns a `Request` instance for data coming from Redis.
+        """Build a start request from a message in Redis.
 
-        Overriding this function to support the `json` requested `data` that contains
-        `url` ,`meta` and other optional parameters. `meta` is a nested json which contains sub-data.
+        In a JSON object, ``url`` sets the request URL, ``method`` defaults to
+        ``GET``, and ``meta`` defaults to an empty dictionary. The remaining
+        fields are passed to ``FormRequest`` as form data, not as request
+        attributes such as ``cookies``. On a GET request the form fields become
+        query parameters; on a POST request they are encoded in the body.
 
-        Along with:
-        After accessing the data, sending the FormRequest with `url`, `meta` and addition `formdata`, `method`
-
-        For example:
-
-        .. code:: json
+        .. code-block:: json
 
             {
-                "url": "https://example.com",
-                "meta": {
-                    "job-id":"123xsd",
-                    "start-date":"dd/mm/yy",
-                },
-                "url_cookie_key":"fertxsas",
-                "method":"POST",
+                "url": "https://example.com/search",
+                "method": "POST",
+                "meta": {"job-id": "123xsd"},
+                "term": "scrapy"
             }
 
-        If `url` is empty, return `[]`. So you should verify the `url` in the data.
-        If `method` is empty, the request object will set method to 'GET', optional.
-        If `meta` is empty, the request object will set `meta` to an empty dictionary, optional.
-
-        This json supported data can be accessed from 'scrapy.spider' through response.
-        'request.url', 'request.meta', 'request.cookies', 'request.method'
+        Here ``request.meta["job-id"]`` is ``"123xsd"`` and the request body
+        is ``term=scrapy``. If the JSON object's ``url`` is missing or null,
+        this method logs a warning and returns an empty list.
 
         Parameters
         ----------
