@@ -14,6 +14,7 @@ Unreleased
 * Normalized ``protocol=None`` for shared-pool identity.
 * Fixed a deadlock in the shared pool registry when the garbage collector frees an old ``Settings`` object while a pool is being created (#337).
 * Kept unserializable requests in a local memory queue instead of crashing the scheduler (#328).
+* Corrected the RedisSpider example's start URL key and description of crawl order.
 
 0.9.1 (2024-07-06)
 ------------------
