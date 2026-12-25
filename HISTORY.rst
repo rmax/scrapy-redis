@@ -14,6 +14,7 @@ Unreleased
 * Normalized ``protocol=None`` for shared-pool identity.
 * Fixed a deadlock in the shared pool registry when the garbage collector frees an old ``Settings`` object while a pool is being created (#337).
 * Kept unserializable requests in a local memory queue instead of crashing the scheduler (#328).
+* Fixed domain filtering in the example spiders when no domain is supplied or the domains are read more than once (#284).
 
 0.9.1 (2024-07-06)
 ------------------
