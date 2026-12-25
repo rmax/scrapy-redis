@@ -1,7 +1,8 @@
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 tone_instructions: >-
-  Lead with actionable correctness and compatibility findings. Explain the
-  failure scenario and avoid repeating formatting findings covered by CI.
+  Lead with data loss, corruption and deadlocks. Explain the failure scenario
+  and suggest a focused fix. Separate blockers from optional improvements.
+  Skip cosmetic comments and duplicate CI findings.
 
 reviews:
   profile: chill
@@ -57,7 +58,7 @@ reviews:
     - path: 'tests/**'
       instructions: |
         Check that regression tests exercise the reported failure. Look for
-        timing-dependent assertions and Redis state shared between tests.
+        timing-dependent assertions, unbounded waits and shared Redis state.
 
     - path: '*.rst'
       instructions: |
@@ -82,3 +83,6 @@ reviews:
 knowledge_base:
   code_guidelines:
     enabled: true
+    filePatterns:
+      - CONTRIBUTING.rst
+      - ARCHITECTURE.md
