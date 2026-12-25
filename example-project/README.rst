@@ -80,10 +80,10 @@ across multiple spider instances, highly suitable for broad crawls.
 Feeding a Spider from Redis
 ---------------------------
 
-The class ``scrapy_redis.spiders.RedisSpider`` enables a spider to read the
-urls from redis. The urls in the redis queue will be processed one
-after another, if the first request yields more requests, the spider
-will process those requests before fetching another url from redis.
+``scrapy_redis.spiders.RedisSpider`` reads start URLs from Redis in batches.
+Scrapy can schedule several start requests before the first one finishes.
+Do not rely on requests discovered from one start URL finishing before the
+spider picks up the next URL.
 
 For example, create a file ``myspider.py`` with the code below:
 
@@ -112,14 +112,13 @@ Then:
 
 .. code-block:: bash
 
-    redis-cli lpush myspider '{"url": "https://exaple.com", "meta": {"job-id":"123xsd", "start-date":"dd/mm/yy"}, "url_cookie_key":"fertxsas" }'
+    redis-cli lpush myspider:start_urls '{"url": "https://example.org/"}'
 
 
 .. note::
 
-    * These spiders rely on the spider idle signal to fetch start urls, hence it
-    may have a few seconds of delay between the time you push a new url and the
-    spider starts crawling it.
+    * An idle spider checks Redis for more start URLs. A URL pushed while it
+      is idle may not be picked up immediately.
 
     * Also please pay attention to json formatting.
 
