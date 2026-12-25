@@ -1,10 +1,10 @@
 ---
 name: issue-triage
-description: Classify an issue or recommend the next investigation. Use only when requested.
+description: Classify an issue or recommend the next investigation.
 ---
 
 Apply [repository permissions and safety rules](../../../AGENTS.md) first.
-Start with issue text or ID and target revision. Identify missing inputs before drawing conclusions.
+Start with issue text or ID and target revision. Separate reported severity from the risk of investigating. Identify affected workers and possible loss.
 
 1. Separate reported symptoms from observations.
 2. Check target code and history for the affected path.
