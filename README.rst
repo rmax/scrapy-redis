@@ -213,7 +213,9 @@ new file. If the export is interrupted, do not use the incomplete file.
 
     from redis import Redis
 
-    client = Redis.from_url(os.environ["REDIS_URL"], decode_responses=False)
+    client = Redis.from_url(os.environ["REDIS_URL"])
+    if client.get_encoder().decode_responses:
+        raise ValueError("Remove decode_responses from REDIS_URL to export raw bytes")
     key = "quotes:dupefilter"
     with open("quotes-fingerprints.txt", "xb") as out:
         for fingerprint in client.sscan_iter(key):
