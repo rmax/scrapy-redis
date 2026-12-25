@@ -15,6 +15,9 @@ Carry the same task boundaries across skills.
 - [Classify an issue or recommend the next investigation](.agents/skills/issue-triage/SKILL.md)
 - [Assess a PR for correctness or readiness](.agents/skills/pr-review/SKILL.md)
 
+- [Reproduce a reported failure or isolate its trigger](.agents/skills/bug-reproduction/SKILL.md)
+- [Implement a requested defect correction](.agents/skills/fix-implementation/SKILL.md)
+
 ## Scope and permissions
 
 Use the user's requested outcome and restrictions. Local-only and read-only limits take precedence.
