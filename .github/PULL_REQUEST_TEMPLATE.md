@@ -1,25 +1,21 @@
-# Description
+## Required issue link
 
-Please include a summary of the changes and the related issue. Please also include relevant motivation and context. List any dependencies that are required for this change.
+<!-- Replace this comment with Fixes #123 for a complete fix or Refs #123 for partial work. -->
 
-Fixes #(issue)
+## Approach
 
-# How Has This Been Tested?
+<!-- Explain the change, trade-offs, dependencies, compatibility risks and any remaining work. -->
 
-Please describe the tests that you ran to verify your changes. Provide instructions so we can reproduce. Please also list any relevant details for your test configuration
-- [] pytest
-- [] Other test (please specify)
+## Verification
 
-# Test Configuration:
-- OS version:
-- Necessary Libraries (optional):
+<!-- Show how the results meet the linked issue's acceptance criteria.
+Include commands, environment, results and any checks still pending or skipped. -->
 
-# Checklist:
-- [] My code follows the style guidelines of this project
-- [] I have performed a self-review of my code
-- [] I have commented my code, particularly in hard-to-understand areas
-- [] I have made corresponding changes to the documentation
-- [] My changes generate no new warnings
-- [] I have added tests that prove my fix is effective or that my feature works
-- [] New and existing unit tests pass locally with my changes
-- [] Any dependent changes have been merged and published in downstream modules
+## Checklist
+
+<!-- Remove inapplicable items. See CONTRIBUTING.rst for the PR guidelines. -->
+
+- [ ] The linked issue explains the problem, impact and expected outcome.
+- [ ] I reviewed the diff for unrelated changes and new warnings.
+- [ ] I added tests for changed behavior.
+- [ ] I updated affected documentation and release notes.
