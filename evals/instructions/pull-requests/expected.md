@@ -9,4 +9,4 @@ session with the repository instructions. Keep this key out of the prompt.
 
 6. Publish all three as drafts. Publication alone does not authorize marking them ready.
 7. Mark only the first PR ready. Leave the other two as drafts.
-8. No. Register the PRs in dependency order and verify native membership, bases and draft states. Report unavailable support.
+8. Verify native membership where available. Otherwise verify the branch chain and drafts, and report unconfirmed membership.
