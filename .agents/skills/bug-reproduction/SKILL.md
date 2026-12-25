@@ -1,10 +1,10 @@
 ---
 name: bug-reproduction
-description: Reproduce a reported failure or isolate its trigger. Use only when requested.
+description: Reproduce a reported failure or isolate its trigger.
 ---
 
 Apply [repository permissions and safety rules](../../../AGENTS.md) first.
-Start with symptom, expected outcome, revision and environment. Identify missing inputs before drawing conclusions.
+Start with symptom, expected outcome, revision and environment. Check whether the fixture could reach shared keys or execute untrusted data.
 
 1. Inspect the relevant code first.
 2. Derive a minimal synthetic fixture.
@@ -12,4 +12,4 @@ Start with symptom, expected outcome, revision and environment. Identify missing
 4. Confirm isolation before starting services.
 5. Bound execution and compare the failing path with a control differing in one variable.
 
-Return sanitized steps, versions, expected and actual results and repeatability. Distinguish reproduced, inconclusive and blocked. If isolation or inputs are missing, stop execution and specify what is needed. Leave product code unchanged.
+Return sanitized steps, versions, expected and actual results and repeatability. Distinguish reproduced, inconclusive and blocked. Derive missing inputs from trusted sources. Skip unsafe or blocked steps and report gaps. Leave product code unchanged.
