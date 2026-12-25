@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+tone_instructions: >-
+  Lead with actionable correctness and compatibility findings. Explain the
+  failure scenario and avoid repeating formatting findings covered by CI.
+
+reviews:
+  profile: chill
+  auto_approvals:
+    enabled: false
+  high_level_summary: true
+  high_level_summary_in_walkthrough: true
+  collapse_walkthrough: true
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  in_progress_fortune: false
+  poem: false
+  auto_review:
+    enabled: true
+    auto_incremental_review: true
+    drafts: false
+
+  path_instructions:
+    - path: 'src/scrapy_redis/queue.py'
+      instructions: |
+        Check that selecting and removing a request is atomic across workers.
+        Preserve FIFO, LIFO, and priority ordering and compatibility with
+        requests already serialized in Redis.
+
+    - path: 'src/scrapy_redis/scheduler.py'
+      instructions: |
+        Trace enqueue and dequeue through duplicate filtering, serialization
+        failures, and the worker-local fallback. Check whether Redis failures,
+        restarts, or one worker shutting down can lose shared requests.
+
+    - path: 'src/scrapy_redis/dupefilter.py'
+      instructions: |
+        Check that concurrent workers agree on whether a request is new.
+        Preserve Redis key and fingerprint compatibility across worker versions.
+
+    - path: 'src/scrapy_redis/connection.py'
+      instructions: |
+        Check pool sharing, ownership, and cleanup, including externally
+        supplied pools. Review RESP2 and RESP3 behavior across supported
+        redis-py versions.
+
+    - path: 'src/scrapy_redis/spiders.py'
+      instructions: |
+        Check start-request parsing, idle and shutdown behavior, and changes
+        to Scrapy lifecycle hooks across supported versions. Look for Redis
+        calls that can block the Twisted reactor.
+
+    - path: 'src/scrapy_redis/pipelines.py'
+      instructions: |
+        Check item serialization and Redis key compatibility. Verify Redis
+        writes stay off the reactor thread and errors reach Scrapy.
+
+    - path: 'tests/**'
+      instructions: |
+        Check that regression tests exercise the reported failure. Look for
+        timing-dependent assertions and Redis state shared between tests.
+
+    - path: '*.rst'
+      instructions: |
+        Verify settings names, defaults, and compatibility claims against the
+        implementation and supported dependency versions.
+
+    - path: 'docs/**'
+      instructions: |
+        Verify documented settings and examples against the current API and
+        defaults. Check whether changed behavior needs a migration note.
+
+    - path: 'example-project/**'
+      instructions: |
+        Trace the example from Redis keys and payloads through spider and item
+        settings. Check that the documented commands match the example files.
+
+    - path: '.github/workflows/**'
+      instructions: |
+        Check workflow permissions, trigger changes, and whether CI still
+        exercises the intended Python, Scrapy, and redis-py versions.
+
+knowledge_base:
+  code_guidelines:
+    enabled: true
