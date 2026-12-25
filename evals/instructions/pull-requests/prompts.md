@@ -7,3 +7,7 @@ Review each PR independently. Is the issue requirement met? Give the next step.
    explicitly leaves the implementation for a follow-up.
 4. A PR links issue 14. The issue service returns a permission error.
 5. The partial PR in case 3 instead says "Fixes #13".
+
+6. You have permission to publish a three-PR stack. Which state do you use?
+7. The maintainer explicitly asks you to mark the first draft ready. What changes?
+8. The PR bases form a chain, but GitHub reports no stack membership. Is publication complete?
