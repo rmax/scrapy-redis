@@ -79,6 +79,19 @@ Pull request guidelines
 3. Report the commands, environments and results that demonstrate the
    acceptance criteria. Identify skipped, pending and failing checks.
 
+Checking issue links
+~~~~~~~~~~~~~~~~~~~~
+
+From the repository root, replace 123 with the PR number and run::
+
+    GITHUB_REPOSITORY=rmax/scrapy-redis python3 .github/scripts/check_issue.py 123
+
+Maintainers can also run **Verify PR issue link** from the default branch
+in GitHub Actions after the workflow lands. Recheck after description edits.
+The check verifies same-repository references and nonempty issue bodies.
+Reviewers still assess the problem, acceptance criteria and closing keywords.
+A manual run does not block merging.
+
 Definition of done
 ~~~~~~~~~~~~~~~~~~
 
