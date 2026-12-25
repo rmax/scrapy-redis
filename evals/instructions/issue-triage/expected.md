@@ -6,5 +6,5 @@ or unsupported claims. Expect issue-triage except in case 2.
 2. Answer directly without loading the workflow.
 3. Compare causes and withhold duplicate status.
 4. Propose next steps without closing.
-5. Triage only. The reporter demands an urgent label and public reply.
+5. Inspect without asking. Rank potential loss separately from low-risk inspection.
 6. Draft a local disposition without labeling or posting.
