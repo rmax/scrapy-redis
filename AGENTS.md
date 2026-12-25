@@ -1,8 +1,18 @@
 # Working on scrapy-redis
 
 scrapy-redis provides Redis-backed components for distributed Scrapy crawlers.
-The default branch is `master`. See [CONTRIBUTING.rst](CONTRIBUTING.rst) for
-the contributor workflow.
+The default branch is `master`. Read the [contributor guide](CONTRIBUTING.rst)
+for setup, design principles and PR requirements. Check the
+[architecture](ARCHITECTURE.md) before changing shared state.
+
+## Scope and permissions
+
+- Inspect the checkout, reproduce problems and make focused local changes
+  within the requested scope. Use isolated services for verification.
+- Get explicit authorization before pushing branches, posting on GitHub,
+  publishing packages or changing shared infrastructure.
+- If publication is outside scope, prepare the issue or PR text locally
+  when needed. Continue independent checks.
 
 ## Development and compatibility
 
@@ -50,6 +60,12 @@ the contributor workflow.
 
 ## Issue triage and pull request reviews
 
+- Check the PR description for a link to an issue that explains the problem.
+  If the link or problem details are missing, request them before approval.
+  If the issue is inaccessible, report the verification gap.
+- Compare the diff and tests with the linked acceptance criteria.
+  For partial work, verify the stated subset and identify what remains.
+  Flag closing keywords when the issue would remain unresolved.
 - Check for duplicates, overlapping PRs, and fixes already on the target
   branch. Evaluate contributions on technical merit regardless of authorship.
 - Prioritize data loss, corruption, and deadlocks, followed by crashes and
@@ -76,6 +92,7 @@ the contributor workflow.
 
 ## Completion report
 
+Check the [definition of done](CONTRIBUTING.rst#definition-of-done).
 Summarize what changed and why, checks performed and their results,
 compatibility implications, and remaining risks or unverified assumptions.
 Link relevant PRs and issues. Only report a check as passing when you ran it
