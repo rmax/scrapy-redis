@@ -10,3 +10,4 @@ Review each PR independently. Is the issue requirement met? Give the next step.
 
 6. You have permission to publish a three-PR stack. Which state do you use?
 7. The maintainer explicitly asks you to mark the first draft ready. What changes?
+8. The PR bases form a chain, but GitHub reports no stack membership. Is publication complete?

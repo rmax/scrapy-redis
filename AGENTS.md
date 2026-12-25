@@ -88,6 +88,9 @@ for setup, design principles and PR requirements. Check the
   synchronizing `master`. Avoid rewriting shared history.
 - When authorized to publish, open every PR as a draft, including each PR in a stack.
   Mark a draft ready for review only when explicitly requested.
+- For stacked PRs, use native GitHub stacks. Append dependent PRs to the existing stack in dependency order.
+  Verify the stack number, PR order, base branches and draft states on GitHub after publication.
+  If native stacking is unavailable, report the limitation. Branch dependencies alone do not confirm stack membership.
 - Approve, merge, or close PRs only with explicit authorization. Verify the
   reviewed commit is still current before merging. Prefer squash merges for
   focused contributions. Sync local `master` after merging when appropriate.
