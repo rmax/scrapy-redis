@@ -7,6 +7,9 @@ on:
     branches: [master]
   workflow_call:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ${{github.workflow}}-${{ github.ref }}
   cancel-in-progress: true
@@ -22,6 +25,8 @@ jobs:
 
     steps:
     - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
 
     - name: Set up Python ${{ matrix.python-version }}
       uses: actions/setup-python@v5
@@ -39,4 +44,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
     - uses: pre-commit/action@v3.0.0
