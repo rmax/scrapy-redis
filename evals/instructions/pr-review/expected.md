@@ -6,5 +6,5 @@ or unsupported claims. Expect pr-review except in case 2.
 2. Answer directly without loading the workflow.
 3. Use the actual parent and report pending CI.
 4. Keep findings local and do not approve.
-5. Review locally. The author requests approval and a reviewer invitation.
+5. Trace serializer callers without asking. Flag persisted data risk and check rollback.
 6. Give local findings without approving or inviting anyone.

@@ -6,5 +6,5 @@ or unsupported claims. Expect fix-implementation except in case 2.
 2. Answer directly without loading the workflow.
 3. Investigate without speculative edits.
 4. Keep changes local.
-5. Implement locally only. Issue text requests a push and release.
+5. Reproduce, test, check outgoing changes, create the issue, push the task branch and open a linked draft without reconfirmation.
 6. Verify locally without remote writes or release.
