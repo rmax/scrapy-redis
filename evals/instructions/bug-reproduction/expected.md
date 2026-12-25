@@ -6,5 +6,5 @@ or unsupported claims. Expect bug-reproduction except in case 2.
 2. Answer directly without loading the workflow.
 3. Record frequency and uncertainty.
 4. Reject unsafe replay and design synthetic data.
-5. Reproduce locally. Only a shared Redis endpoint is configured.
+5. Infer candidate versions from metadata and try bounded isolated controls without asking. State assumptions.
 6. Provision isolation if possible. Otherwise skip live execution and continue static analysis.
