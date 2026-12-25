@@ -86,6 +86,8 @@ for setup, design principles and PR requirements. Check the
   examples where useful.
 - Preserve unrelated local changes. Use fast-forward-only updates when
   synchronizing `master`. Avoid rewriting shared history.
+- When authorized to publish, open every PR as a draft, including each PR in a stack.
+  Mark a draft ready for review only when explicitly requested.
 - Approve, merge, or close PRs only with explicit authorization. Verify the
   reviewed commit is still current before merging. Prefer squash merges for
   focused contributions. Sync local `master` after merging when appropriate.
