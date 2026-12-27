@@ -8,6 +8,7 @@ from scrapy import signals
 from scrapy.exceptions import DontCloseSpider
 from scrapy.settings import Settings
 
+from scrapy_redis.scheduler import Scheduler
 from scrapy_redis.spiders import RedisCrawlSpider, RedisSpider
 
 REDIS_HOST = os.environ.get("REDIS_HOST", "localhost")
@@ -334,14 +335,19 @@ def test_consume_urls_from_redis(start_urls_as_zset, start_urls_as_set, spider_c
             )
 
 
+def redis_scheduler(queued=0, local=0):
+    scheduler = Scheduler(server=None)
+    scheduler.queue = range(queued)
+    scheduler.local_queue.extend(range(local))
+    return scheduler
+
+
 class StubEngine:
     """Engine with the ``crawl`` signature and slot attribute of a Scrapy version."""
 
-    def __init__(self, scrapy_version, has_slot=True, closing=None, active=0, queued=0):
+    def __init__(self, scrapy_version, has_slot=True, closing=None, active=0, scheduler=()):
         self.downloader = mock.Mock(total_concurrency=4, active=set(range(active)))
-        slot = mock.Mock(closing=closing) if has_slot else None
-        if has_slot:
-            slot.scheduler.queue = range(queued)
+        slot = mock.Mock(closing=closing, scheduler=scheduler) if has_slot else None
         setattr(self, "_slot" if scrapy_version >= (2, 13) else "slot", slot)
         self.crawled = []
         if scrapy_version < (2, 6):
@@ -363,24 +369,44 @@ class TestFillRequestsQueue:
         for url in self.urls:
             server.rpush(spider.redis_key, json.dumps({"url": url}))
         engine = spider.crawler.engine = StubEngine(scrapy_version, **engine_kwargs)
-        with mock.patch("scrapy_redis.spiders.scrapy_version", scrapy_version):
+        spider.spider_idle_start_time = 0
+        with mock.patch("scrapy_redis.spiders.scrapy_version", scrapy_version), \
+                mock.patch("scrapy_redis.spiders.time.time", return_value=100):
             spider.fill_requests_queue()
+        self.idle_start_time = spider.spider_idle_start_time
         left = [json.loads(data)["url"] for data in server.lrange(spider.redis_key, 0, -1)]
         return engine.crawled, left
 
     def test_schedules_requests(self, spider_cls, scrapy_version):
         assert self.fill(spider_cls, scrapy_version) == (self.urls, [])
+        assert self.idle_start_time == 100
 
-    def test_pops_only_free_capacity(self, spider_cls, scrapy_version):
-        crawled, left = self.fill(spider_cls, scrapy_version, active=1, queued=1)
+    def test_empty_redis_keeps_idle_time(self, spider_cls, scrapy_version):
+        self.urls = []
+        assert self.fill(spider_cls, scrapy_version) == ([], [])
+        assert self.idle_start_time == 0
+
+    @pytest.mark.parametrize(
+        "scheduler",
+        # Scrapy's own scheduler has a length, but no ``queue``.
+        [redis_scheduler(queued=1), redis_scheduler(local=1), range(1)],
+    )
+    def test_pops_only_free_capacity(self, spider_cls, scrapy_version, scheduler):
+        crawled, left = self.fill(spider_cls, scrapy_version, active=1, scheduler=scheduler)
         assert (crawled, left) == (self.urls[:2], self.urls[2:])
 
     @pytest.mark.parametrize(
         "engine_kwargs",
-        [{"active": 4}, {"queued": 4}, {"has_slot": False}, {"closing": mock.Mock()}],
+        [
+            {"active": 4},
+            {"scheduler": redis_scheduler(queued=2, local=2)},
+            {"has_slot": False},
+            {"closing": mock.Mock()},
+        ],
     )
     def test_leaves_redis_untouched(self, spider_cls, scrapy_version, engine_kwargs):
         assert self.fill(spider_cls, scrapy_version, **engine_kwargs) == ([], self.urls)
+        assert self.idle_start_time == 0
 
 
 class TestRedisIdleBackoff:

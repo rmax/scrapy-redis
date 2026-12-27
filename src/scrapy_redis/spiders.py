@@ -314,11 +314,12 @@ class RedisMixin:
             # No running spider: requests popped from redis now would never be crawled.
             return
         need_size = engine.downloader.total_concurrency - \
-            len(engine.downloader.active) - len(slot.scheduler.queue)
+            len(engine.downloader.active) - len(slot.scheduler)
         if need_size > 0:
             self.logger.debug("Need to fill %i request(s)", need_size)
             for req in self.__next_requests(need_size):
                 self._engine_crawl(req)
+                self.spider_idle_start_time = int(time.time())
 
     def next_requests(self):
         return self.__next_requests(self.redis_batch_size)
