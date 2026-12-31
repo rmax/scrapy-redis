@@ -54,19 +54,19 @@ Features
 
     Scheduler + Duplication Filter, Item Pipeline, Base Spiders.
 
-* In this forked version: added ``json`` supported data in Redis
+* JSON start requests in Redis
 
-    data contains ``url``, ```meta``` and other optional parameters. ``meta`` is a nested json which contains sub-data.
-    this function extract this data and send another FormRequest with ``url``, ``meta`` and addition ``formdata``.
-
-    For example:
+    Supply a ``url`` and, optionally, a ``method`` and ``meta`` object.
+    Other fields become form data, not request attributes such as ``cookies``.
 
     .. code-block:: json
 
-        { "url": "https://exaple.com", "meta": {"job-id":"123xsd", "start-date":"dd/mm/yy"}, "url_cookie_key":"fertxsas" }
+        {"url": "https://example.com/search", "meta": {"job-id": "123xsd"}, "term": "scrapy"}
 
-    this data can be accessed in `scrapy spider` through response.
-    like: `request.url`, `request.meta`, `request.cookies`
+    With the default GET method, the request URL is
+    ``https://example.com/search?term=scrapy`` and
+    ``request.meta["job-id"]`` is ``"123xsd"``.
+    Use ``"method": "POST"`` to send the form data in the request body instead.
 
 .. note:: This features cover the basic case of distributing the workload across multiple workers. If you need more features like URL expiration, advanced URL prioritization, etc., we suggest you to take a look at the Frontera_ project.
 
