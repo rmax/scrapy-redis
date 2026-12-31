@@ -71,6 +71,9 @@ from the code.
 Pull request guidelines
 -----------------------
 
+Open every pull request as a draft, including each PR in a stack.
+Mark it ready for review when the change is ready for maintainer feedback.
+
 1. Give the PR a specific title and focus the diff on one problem.
    Follow `Start with an issue`_. Use ``Fixes #123`` when merging resolves
    the entire issue. For partial work, use ``Refs #123`` and state what remains.
