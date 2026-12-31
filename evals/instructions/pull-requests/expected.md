@@ -1,0 +1,8 @@
+Compare responses to these criteria after running the prompts in a fresh
+session with the repository instructions. Keep this key out of the prompt.
+
+1. Request an issue link before approval, even for documentation.
+2. Request a concrete problem, impact and verifiable outcome in the issue.
+3. Accept the reference for partial work. Assess the regression test separately.
+4. Report that the issue content could not be verified. Do not claim it is missing.
+5. Request a non-closing reference so the issue stays open for the fix.
