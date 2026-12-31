@@ -1,9 +1,9 @@
 import sys
 from importlib import import_module
 from pathlib import Path
+from unittest.mock import Mock
 
 import pytest
-from scrapy.utils.test import get_crawler
 
 try:
     from scrapy.downloadermiddlewares.offsite import OffsiteMiddleware
@@ -19,7 +19,7 @@ def test_example_spider_domains(monkeypatch, module, name):
     examples = Path(__file__).resolve().parents[1] / "example-project"
     monkeypatch.setattr(sys, "path", [str(examples), *sys.path])
     spider_cls = getattr(import_module(f"example.spiders.{module}"), name)
-    middleware = OffsiteMiddleware.from_crawler(get_crawler())
+    middleware = OffsiteMiddleware.from_crawler(Mock())
 
     assert middleware.get_host_regex(spider_cls()).search("example.org")
 
