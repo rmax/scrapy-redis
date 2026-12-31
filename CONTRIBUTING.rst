@@ -1,138 +1,95 @@
-.. highlight:: shell
-
 ============
-Contribution
+Contributing
 ============
 
-Contributions are welcome, and they are greatly appreciated! Every
-little bit helps, and credit will always be given.
+We welcome bug reports, fixes, features, documentation and reviews.
+For a first contribution, look for the ``good first issue`` label.
 
-You can contribute in many ways:
+Start with an issue
+-------------------
 
-Types of Contributions
+**Every pull request must link to an issue in its description**, including
+documentation and maintenance changes. Search the
+`issue tracker <https://github.com/rmax/scrapy-redis/issues>`_ first.
+Use an existing issue if it covers the problem. Otherwise, open one
+before submitting the pull request.
+
+Describe who is affected, what happens today and why it matters. Give a
+concrete example and state the observable outcome that would resolve the
+problem. For bugs, include the environment, versions, minimal reproduction
+steps, expected behavior and actual results. Remove credentials and private
+data from examples and logs.
+
+Local development
+-----------------
+
+Fork the repository and clone your fork. From the repository root, set up
+Python 3.12 for the default checks on a Unix-like system::
+
+    git checkout -b my-change
+    python3.12 -m venv .venv
+    . .venv/bin/activate
+    python -m pip install -e . -r requirements-tests.txt
+
+Use an isolated Redis instance. Tests can delete data. Never use a shared
+database. If your test instance listens on port 6380, run::
+
+    export REDIS_HOST=127.0.0.1
+    export REDIS_PORT=6380
+    python -m pytest tests/test_queue.py
+    tox -e pytest,flake8
+
+Use ``tox -e docs`` for documentation and ``tox -e security`` for security
+checks. See ``pyproject.toml`` for package requirements. Use ``tox -l`` to
+choose environments that exercise affected Scrapy and redis-py versions.
+
+Development guidelines
 ----------------------
 
-New to here
-~~~~~~~~~~~
+Apply SOLID principles to keep changes small and easy to reason about.
 
-Any issue with good first issue tag on it is a great place to start! Feel free to ask any questions here.
+* Give each module one responsibility. Keep scheduling decisions in the
+  scheduler and queue operations in the queue implementation.
+* Use existing extension points. For example, add a queue strategy through
+  the configured queue class. Avoid speculative hooks or class hierarchies.
+* Preserve caller expectations when substituting implementations. A queue
+  may change ordering while preserving how callers detect an empty queue.
+* Keep interfaces narrow. A caller checking for duplicates should not need
+  to know how the queue stores requests.
+* Pass dependencies through existing constructors or factories. Keep Redis
+  client creation separate from the operations that use the client.
 
-Don't know how to start
-~~~~~~~~~~~~~~~~~~~~~~~
+Use domain names, explicit state changes and shallow control flow. Prefer
+a function when behavior needs no persistent state. Extract shared logic
+when it represents the same rule and should change together.
 
-Review codebases and PRs can give you quite a knowledge to know what's going on here!
+Keep one authoritative explanation per topic. Use the README for discovery,
+docstrings for API contracts and the user guide for workflows. Link to the
+details. Use comments for constraints or decisions a reader cannot infer
+from the code.
 
-Report Bugs
-~~~~~~~~~~~
-
-Report bugs at https://github.com/rmax/scrapy-redis/issues.
-
-If you are reporting a bug, please include:
-
-* Your operating system name and version.
-* Any details about your local setup that might be helpful in troubleshooting.
-* Detailed steps to reproduce the bug.
-
-Fix Bugs
-~~~~~~~~
-
-Look through the GitHub issues for bugs. Anything tagged with "bug"
-is open to whoever wants to implement it.
-
-Implement Features & improvments
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Look through the GitHub issues for features. Anything tagged with "feature" or "improvments"
-is open to whoever wants to implement it.
-
-Write Documentation
-~~~~~~~~~~~~~~~~~~~
-
-Scrapy-Redis could always use more documentation, whether as part of the
-official Scrapy-Redis docs, in docstrings, or even on the web in blog posts,
-articles, and such.
-
-Submit Feedback
-~~~~~~~~~~~~~~~
-
-The best way to send feedback is to file an issue at https://github.com/rmax/scrapy-redis/issues.
-
-If you are proposing a feature:
-
-* Explain in detail how it would work.
-* Keep the scope as narrow as possible, to make it easier to implement.
-* Remember that this is a volunteer-driven project, and that contributions
-  are welcome :)
-
-Get Started!
-------------
-
-Ready to contribute? Here's how to set up `scrapy-redis` for local development.
-
-Setup environment
-~~~~~~~~~~~~~~~~~
-
-1. Fork the `scrapy-redis` repo on GitHub.
-2. Clone your fork locally::
-
-       git clone git@github.com:your_name_here/scrapy-redis.git
-
-3. Install your local copy into a virtualenv. Assuming you have virtualenvwrapper installed, this is how you set up your fork for local development::
-
-       pip install virtualenv==20.0.23
-       virtualenv --python=/usr/bin/python3 ~/scrapy_redis
-       source ~/scrapy_redis/bin/activate
-       cd scrapy-redis/
-       pip install -r requirements-install.txt
-       pip install .
-
-4. Create a branch for local development::
-
-       git checkout -b name-of-your-bugfix-or-feature
-
-   Now you can make your changes locally.
-
-Setup testing environment
-~~~~~~~~~~~~~~~~~~~~~~~~~
-
-1. When you're done making changes, check that your changes pass flake8 and the tests, including testing other Python versions with tox::
-
-       pip install -r requirements-tests.txt
-       flake8 src/ tests/
-       python -m pytest --ignore=setup.py
-       tox
-
-2. Note that if the error of `No module named scrapy_redis` shows, please check the install `scrapy-redis` of your branch by::
-
-       pip install .
-
-3. Or change the import lines::
-
-       from scrapy_redis import xxx # from this
-       from src.scrapy_redis import xxx # to this
-
-4. Commit your changes and push your branch to GitHub::
-
-       git add .
-       git commit -m "Your detailed description of your changes."
-       git push origin name-of-your-bugfix-or-feature
-
-5. Submit a pull request through the GitHub website.
-
-Pull Request Guidelines
+Pull request guidelines
 -----------------------
 
-Before you submit a pull request, check that it meets these guidelines:
+1. Give the PR a specific title and focus the diff on one problem.
+   Follow `Start with an issue`_. Use ``Fixes #123`` when merging resolves
+   the entire issue. For partial work, use ``Refs #123`` and state what remains.
+2. Explain the approach, trade-offs, compatibility risks and any new
+   dependencies. Refer to the issue for the problem statement.
+3. Report the commands, environments and results that demonstrate the
+   acceptance criteria. Identify skipped, pending and failing checks.
 
-1. The pull request should include tests.
-2. If the pull request adds functionality, the docs should be updated. Put
-   your new functionality into a function with a docstring, and add the
-   feature to the list in README.rst.
-3. Make sure that the tests pass for all supported Python versions.
+Definition of done
+~~~~~~~~~~~~~~~~~~
 
-Tips
-----
-
-To run a subset of tests::
-
-    pytest tests/test_scrapy_redis
+* The diff meets the stated scope and excludes unrelated changes. Partial
+  contributions identify which acceptance criteria they cover.
+* Tests cover changed behavior. For fixes, demonstrate that the regression
+  test fails before the fix and passes afterward.
+* Relevant checks pass, including tests across supported Python versions
+  for code changes. Verify affected documentation links and examples.
+* For distributed changes, verify queue ordering, persisted data and
+  compatibility with existing workers where affected.
+* Record user-facing changes under Unreleased in ``HISTORY.rst``. For new
+  features, add a docstring, update the user guide and list the feature
+  in ``README.rst``.
