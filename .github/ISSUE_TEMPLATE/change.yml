@@ -1,0 +1,22 @@
+name: Feature, documentation or maintenance
+description: Describe a problem and the outcome you need.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and impact
+      description: Who is affected? Give a concrete example of what happens today and why it matters. Omit sensitive data.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: What should change? Give a result that a reviewer can verify.
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Possible approach and alternatives
+      description: Include workarounds, trade-offs or compatibility constraints.

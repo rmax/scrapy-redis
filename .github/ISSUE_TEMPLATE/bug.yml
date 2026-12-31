@@ -1,0 +1,31 @@
+name: Bug report
+description: Report unexpected behavior with a reproducible example.
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior and impact
+      description: What happened, how often and who is affected? Remove credentials and private data from all examples and logs.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include minimal code, relevant settings, worker count and steps. Include sanitized errors if available.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: List OS, Python, Scrapy, scrapy-redis, redis-py and Redis versions.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What observable result would show that the bug is fixed?
+    validations:
+      required: true
