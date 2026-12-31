@@ -18,6 +18,9 @@ Contents:
    history
    authors
 
+See the `threat model <https://github.com/rmax/scrapy-redis/blob/master/docs/threat-model.md>`_
+for guidance on securing Redis and crawler workers.
+
 Indices and tables
 ==================
 
