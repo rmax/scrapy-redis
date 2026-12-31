@@ -119,7 +119,9 @@ class Scheduler:
             if val:
                 kwargs[name] = val
 
-        dupefilter_cls = load_object(kwargs["dupefilter_cls"])
+        dupefilter_cls = load_object(
+            kwargs.get("dupefilter_cls", defaults.SCHEDULER_DUPEFILTER_CLASS)
+        )
         if not hasattr(dupefilter_cls, "from_spider"):
             kwargs["dupefilter"] = dupefilter_cls.from_settings(settings)
 
@@ -147,7 +149,7 @@ class Scheduler:
             self.queue = load_object(self.queue_cls)(
                 server=self.server,
                 spider=spider,
-                key=self.queue_key % {"spider": spider.name},
+                key=self.queue_key,
                 serializer=self.serializer,
             )
         except TypeError as e:
