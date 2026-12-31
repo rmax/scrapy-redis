@@ -6,12 +6,15 @@ History
 
 Unreleased
 ----------
+* Documented the Redis trust model and how to report security vulnerabilities.
 * Added opt-in exponential backoff for idle queue polling (``REDIS_IDLE_BACKOFF_*``); non-blocking and deadline-gated.
 * Added per-crawler Redis connection pool sharing across components.
 * Added ``REDIS_MAX_CONNECTIONS`` setting.
 * Added opt-in ``REDIS_PROTOCOL`` (default ``None``) for redis-py >= 5.
 * Documented RESP3 connection-setup and retry considerations.
 * Normalized ``protocol=None`` for shared-pool identity.
+* Fixed a deadlock in the shared pool registry when the garbage collector frees an old ``Settings`` object while a pool is being created (#337).
+* Kept unserializable requests in a local memory queue instead of crashing the scheduler (#328).
 
 0.9.1 (2024-07-06)
 ------------------
