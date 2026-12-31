@@ -104,6 +104,14 @@ From GitHub
 Settings
 --------
 
+.. warning::
+
+   Only trusted workers should write to Redis scheduler queues. The default
+   serializer uses Python pickle, so reading a tampered request can execute
+   code on a worker. Give start URL producers access only to their input keys.
+   See the `threat model <https://github.com/rmax/scrapy-redis/blob/master/docs/threat-model.md>`_
+   for deployment guidance.
+
 Idle Redis queue polling can be reduced with opt-in, deadline-gated exponential
 backoff:
 

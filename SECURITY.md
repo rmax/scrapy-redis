@@ -2,7 +2,9 @@
 
 ## Report a vulnerability
 
-Email [R Max Espinoza](mailto:hey@rmax.dev), the project lead, privately.
+[Report a vulnerability privately on GitHub](https://github.com/rmax/scrapy-redis/security/advisories/new).
+If you cannot use GitHub, email the project lead at [hey@rmax.dev](mailto:hey@rmax.dev).
+
 Please keep vulnerability details out of public issues and pull requests
 until maintainers have had a chance to investigate and coordinate disclosure.
 
