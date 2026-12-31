@@ -24,8 +24,10 @@ Spiders
 * **mycrawler_redis**
 
   This spider uses redis as a shared requests queue and uses
-  ``mycrawler:start_urls`` as start URLs seed. For each URL, the spider follows
-  are links.
+  ``mycrawler:start_urls`` as start URLs seed. To limit the links it follows,
+  pass a comma-separated list of domains, for example
+  ``scrapy crawl mycrawler_redis -a domain=example.org,example.net``.
+  Without the ``domain`` argument, links are not restricted by domain.
 
 
 .. note::
