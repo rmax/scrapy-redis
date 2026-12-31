@@ -6,6 +6,7 @@ History
 
 Unreleased
 ----------
+* Stopped logging start request URLs and rejected Redis payloads in ``RedisMixin.next_requests``.
 * Documented the Redis trust model and how to report security vulnerabilities.
 * Added opt-in exponential backoff for idle queue polling (``REDIS_IDLE_BACKOFF_*``); non-blocking and deadline-gated.
 * Added per-crawler Redis connection pool sharing across components.

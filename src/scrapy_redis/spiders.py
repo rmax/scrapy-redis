@@ -323,12 +323,11 @@ class RedisMixin:
                     yield req
                     # XXX: should be here?
                     found += 1
-                    self.logger.info(f"start req url:{req.url}")
             elif reqs:
                 yield reqs
                 found += 1
             else:
-                self.logger.debug(f"Request not made from data: {data}")
+                self.logger.debug("Redis entry produced no request")
 
         if found:
             self.logger.debug(f"Read {found} requests from '{self.redis_key}'")

@@ -1,9 +1,10 @@
 import contextlib
+import logging
 import os
 from unittest import mock
 
 import pytest
-from scrapy import signals
+from scrapy import Request, signals
 from scrapy.exceptions import DontCloseSpider
 from scrapy.settings import Settings
 
@@ -170,6 +171,20 @@ def patched_redis(server):
         "scrapy_redis.spiders.connection.from_settings", return_value=server
     ):
         yield
+
+
+def test_next_requests_keeps_urls_and_payloads_out_of_logs(caplog):
+    spider = MySpider(redis_key="start:urls", redis_batch_size=2)
+    request = Request("https://example.org/private?token=url-secret")
+    spider.fetch_data = mock.Mock(return_value=[b"accepted", b"payload-secret"])
+    spider.make_request_from_data = mock.Mock(side_effect=[[request], None])
+
+    with caplog.at_level(logging.DEBUG, logger=spider.name):
+        assert list(spider.next_requests()) == [request]
+
+    assert "url-secret" not in caplog.text
+    assert "payload-secret" not in caplog.text
+    assert "Read 1 requests" in caplog.text
 
 
 class TestRedisMixinSetupRedis:
